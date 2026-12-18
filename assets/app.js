@@ -13,7 +13,12 @@
 
   async function getText(path) {
     if (S.cache[path] != null) return S.cache[path];
-    const r = await fetch(path, { cache: 'no-cache' });
+    let r, err;
+    for (let i = 0; i < 3; i++) {             // 网络偶尔断（国内连 github.io 常见），自动重试两次
+      try { r = await fetch(path, { cache: 'no-cache' }); if (r.ok || r.status === 404) break; } catch (e) { err = e; r = null; }
+      await new Promise(ok => setTimeout(ok, 800 * (i + 1)));
+    }
+    if (!r) throw new Error(`${path} 读取失败：网络不通，稍后刷新重试`);
     if (!r.ok) throw new Error(`${path} 读取失败（${r.status}）`);
     const t = await r.text();
     S.cache[path] = t;
