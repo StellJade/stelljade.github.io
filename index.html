@@ -11,6 +11,8 @@
   <script>
     try { var t = JSON.parse(localStorage.getItem('study:theme')); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
   </script>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
   <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
@@ -32,11 +34,15 @@
 
   <main id="app" class="wrap"><div class="empty">加载中…</div></main>
 
-  <footer class="wrap foot">个人学习笔记 · 内容在 content 文件夹里，用 Markdown 写</footer>
+  <footer class="wrap foot">个人学习笔记 · 内容在 content 文件夹里，用 Markdown 写 · <a href="download/xuexizhan.apk" id="apk">下载安卓 App</a></footer>
 
   <script src="assets/md.js"></script>
   <script src="assets/mindmap.js"></script>
   <script src="assets/viz.js"></script>
   <script src="assets/app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {});
+    if (/StudyApp\//.test(navigator.userAgent)) document.getElementById('apk').style.display = 'none';   // App 里不显示下载链接
+  </script>
 </body>
 </html>
