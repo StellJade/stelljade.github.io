@@ -1,9 +1,9 @@
 {
-  "title": "学习站",
-  "subtitle": "算法 · 雅思 · 编程，笔记和动态演示都在这里",
+  "title": "tothetop",
+  "subtitle": "一步一步，学到顶 · 算法、雅思、编程，图解、动画和代码都在这里",
   "branch": "main",
   "subjects": [
-    { "id": "algorithm", "name": "算法", "file": "algorithm.md", "badge": "算", "desc": "排序、查找、图搜索、动态规划，配逐步动画" },
+    { "id": "algorithm", "name": "算法", "file": "algorithm.md", "catalog": "algos.json", "badge": "算", "desc": "排序、搜索、路径规划、图像处理、点云拟合配准，每个都从图解讲到代码" },
     { "id": "ielts", "name": "雅思", "file": "ielts.md", "badge": "雅", "desc": "考试结构、评分标准、听说读写笔记和词汇" },
     { "id": "code", "name": "编程", "file": "programming.md", "badge": "码", "desc": "Python 常用写法、刷题模板、踩坑记录" },
     { "id": "links", "name": "资料", "file": "links.md", "badge": "藏", "desc": "网课、书、文档、工具链接收藏" }

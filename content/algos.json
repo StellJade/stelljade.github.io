@@ -1,0 +1,50 @@
+{
+  "cats": [
+    {
+      "id": "sort", "name": "排序", "icon": "⇅", "desc": "把一堆数排成从小到大。最基础的算法，也是理解\"复杂度\"的最好入口。",
+      "items": [
+        { "id": "bubble", "name": "冒泡排序", "en": "Bubble Sort", "sum": "相邻两个比较，大的往后换，每轮把最大的\"冒\"到最后。", "level": 1, "tags": ["O(n²)", "稳定"] },
+        { "id": "quick", "name": "快速排序", "en": "Quick Sort", "sum": "选一个基准，小的放左、大的放右，两边再分别排。", "level": 2, "tags": ["平均 O(n log n)", "分治"] },
+        { "id": "merge", "name": "归并排序", "en": "Merge Sort", "sum": "对半拆到只剩一个，再把有序的两段合并起来。", "level": 2, "tags": ["O(n log n)", "稳定", "分治"] }
+      ]
+    },
+    {
+      "id": "search", "name": "查找", "icon": "⌕", "desc": "在数据里找东西。有序的数据可以找得飞快。",
+      "items": [
+        { "id": "binary", "name": "二分查找", "en": "Binary Search", "sum": "有序数组里每次看中间，砍掉一半，几次就找到。", "level": 1, "tags": ["O(log n)"] }
+      ]
+    },
+    {
+      "id": "graph", "name": "图搜索与路径规划", "icon": "⌘", "desc": "在地图、迷宫、网络里找路。机器人导航、游戏寻路的核心。",
+      "items": [
+        { "id": "bfs", "name": "BFS 广度优先搜索", "en": "Breadth-First Search", "sum": "像水波一样一圈圈往外扩，第一次碰到终点就是最短步数。", "level": 1, "tags": ["队列", "最短步数"] },
+        { "id": "dfs", "name": "DFS 深度优先搜索", "en": "Depth-First Search", "sum": "一条路走到底，走不通再退回来换一条。", "level": 1, "tags": ["栈/递归", "回溯"] },
+        { "id": "dijkstra", "name": "Dijkstra 最短路径", "en": "Dijkstra", "sum": "路有长有短时，每次确定一个离起点最近的点，再更新它的邻居。", "level": 2, "tags": ["带权图", "优先队列"] },
+        { "id": "astar", "name": "A* 寻路", "en": "A-star", "sum": "Dijkstra + \"离终点还有多远\"的估计，朝着终点搜，快很多。", "level": 2, "tags": ["启发式", "f = g + h"] }
+      ]
+    },
+    {
+      "id": "dp", "name": "动态规划", "icon": "▦", "desc": "把大问题拆成重叠的小问题，填表记住答案，避免重复计算。",
+      "items": [
+        { "id": "lcs", "name": "最长公共子序列", "en": "Longest Common Subsequence", "sum": "两个字符串里按顺序都出现的最长部分，用二维表一格格填出来。", "level": 2, "tags": ["二维 DP", "O(mn)"] }
+      ]
+    },
+    {
+      "id": "image", "name": "图像处理", "icon": "◩", "desc": "图片就是一张数字表。滤波、找边缘、找直线，都是在这张表上做计算。",
+      "items": [
+        { "id": "conv", "name": "卷积", "en": "Convolution", "sum": "一个小权重表在图上滑动，对应相乘再相加。模糊、锐化、边缘都靠它。", "level": 1, "tags": ["滤波", "CNN 基础"] },
+        { "id": "gauss", "name": "高斯滤波", "en": "Gaussian Blur", "sum": "离中心越近权重越大的加权平均，去噪又不太糊。", "level": 2, "tags": ["去噪", "σ"] },
+        { "id": "sobel", "name": "Sobel 边缘检测", "en": "Sobel Operator", "sum": "算亮度沿左右、上下的变化率，变化大的地方就是边缘。", "level": 2, "tags": ["梯度", "边缘"] },
+        { "id": "hough", "name": "霍夫直线变换", "en": "Hough Transform", "sum": "每个点给所有可能穿过它的直线投票，票最多的就是图里的直线。", "level": 3, "tags": ["投票", "参数空间"] }
+      ]
+    },
+    {
+      "id": "fit", "name": "拟合与配准", "icon": "⟋", "desc": "从一堆带噪声的点里找出规律：拟合直线、排除坏点、把两片点云对齐。",
+      "items": [
+        { "id": "lsq", "name": "最小二乘拟合", "en": "Least Squares", "sum": "找一条直线，让所有点到它的距离平方和最小，有公式一步算出。", "level": 1, "tags": ["回归", "闭式解"] },
+        { "id": "ransac", "name": "RANSAC 鲁棒拟合", "en": "Random Sample Consensus", "sum": "数据里有很多坏点时，反复随机抽点建模型，选支持者最多的。", "level": 2, "tags": ["抗离群点", "随机"] },
+        { "id": "icp", "name": "ICP 点云配准", "en": "Iterative Closest Point", "sum": "反复\"找最近点 → 求旋转平移 → 挪过去\"，把两片点云对齐。", "level": 3, "tags": ["点云", "SLAM/定位"] }
+      ]
+    }
+  ]
+}
