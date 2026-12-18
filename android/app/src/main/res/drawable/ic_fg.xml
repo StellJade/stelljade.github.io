@@ -1,13 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- App 图标前景：和网站图标一样的三条白横线，落在自适应图标的安全区里 -->
+<!-- tothetop 图标前景：两座山 + 山顶小旗，和网站图标同一套造型；旗子落在自适应图标的安全区里 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- 大山（白） -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M62.4,42 L104,108 L20.8,108 Z" />
+    <!-- 小山（浅蓝） -->
+    <path
+        android:fillColor="#CFDAFF"
+        android:pathData="M40.8,57.6 L79,108 L2.6,108 Z" />
+    <!-- 旗杆 -->
     <path
         android:strokeColor="#FFFFFF"
-        android:strokeWidth="8"
+        android:strokeWidth="3.8"
         android:strokeLineCap="round"
-        android:pathData="M35,40H73M35,54H62M35,68H68" />
+        android:pathData="M62.4,42 L62.4,26.6" />
+    <!-- 旗子（金黄） -->
+    <path
+        android:fillColor="#FFD54A"
+        android:pathData="M62.4,26.6 L75.6,31.2 L62.4,35.8 Z" />
 </vector>
