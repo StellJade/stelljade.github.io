@@ -13,7 +13,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
-/** 学习站 App：全屏打开线上网站，内容和网站实时同步；断网时用网站自己的离线缓存。 */
+/** tothetop App：全屏打开线上网站，内容和网站实时同步；断网时用网站自己的离线缓存。 */
 public class MainActivity extends Activity {
     static final String HOST = "stelljade.github.io";
     static final String HOME = "https://" + HOST + "/";
@@ -38,7 +38,7 @@ public class MainActivity extends Activity {
         s.setUseWideViewPort(true);
         s.setBuiltInZoomControls(true);
         s.setDisplayZoomControls(false);
-        s.setUserAgentString(s.getUserAgentString() + " StudyApp/1.0");
+        s.setUserAgentString(s.getUserAgentString() + " ToTheTop/2.0 StudyApp/2.0");
 
         web.setWebViewClient(new WebViewClient() {
             @Override
