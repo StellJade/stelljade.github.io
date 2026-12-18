@@ -1,4 +1,4 @@
-# 在 GitHub 的服务器上打包安卓 App，打好的安装包放到网站的 download/xuexizhan.apk
+# 在 GitHub 的服务器上打包安卓 App，打好的安装包放到网站的 download/tothetop.apk
 name: 打包安卓 App
 
 on:
@@ -10,6 +10,11 @@ on:
 
 permissions:
   contents: write
+
+# 连续提交多次时只保留最新一次打包，避免旧包覆盖新包
+concurrency:
+  group: apk
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -33,11 +38,12 @@ jobs:
       - name: 放到网站上
         run: |
           mkdir -p download
-          cp android/app/build/outputs/apk/debug/app-debug.apk download/xuexizhan.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk download/tothetop.apk
           ls -l download
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add download/xuexizhan.apk
-          git commit -m "更新安卓安装包" || echo "安装包没有变化"
+          git rm -f --ignore-unmatch download/xuexizhan.apk
+          git add download/tothetop.apk
+          git commit -m "更新安卓安装包 tothetop" || echo "安装包没有变化"
           git pull --rebase
           git push
