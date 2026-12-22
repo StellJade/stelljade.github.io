@@ -96,7 +96,7 @@
       if (c === ',') return { h: ',', kind: 'punct' };
       return { h: esc(c), kind: 'ord' };
     }
-    const out = [];
+    const out = [], wrap = [];      // wrap：行内公式用，在 = + × 前和逗号后允许换行，手机上长公式不会被切掉
     let prevKind = 'start';
     while (i < s.length) {
       skipWs();
@@ -123,6 +123,8 @@
       // 一元负号（开头、运算符后）不加空格
       if (kind === 'bin' && /start|rel|bin|open|punct|op/.test(prevKind)) kind = 'ord';
       out.push(kind === 'rel' ? `<span class="mrel">${h}</span>` : kind === 'bin' ? `<span class="mbin">${h}</span>` : kind === 'punct' ? `${h}<span class="mpunct"></span>` : kind === 'op' ? `<span class="mop">${h}</span>` : h);
+      const piece = out[out.length - 1];
+      wrap.push(kind === 'rel' || kind === 'bin' ? '<wbr>' + piece : kind === 'punct' ? piece + '<wbr>' : piece);
       prevKind = kind;
     }
     function atomOnly() { const a = atom(); return a ? a.h : ''; }
@@ -133,7 +135,7 @@
       return '';
     }
     const inner = out.join('');
-    return { inner, html: display ? `<div class="math-d"><span class="math">${inner}</span></div>` : `<span class="math">${inner}</span>` };
+    return { inner, html: display ? `<div class="math-d"><span class="math">${inner}</span></div>` : `<span class="math math-i">${wrap.join('')}</span>` };
   }
 
   window.TeX = {
