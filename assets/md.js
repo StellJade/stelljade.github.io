@@ -15,6 +15,8 @@
   function inline(s) {
     const codes = [];
     s = s.replace(/`([^`]+)`/g, (m, c) => { codes.push(c); return '\u0000' + (codes.length - 1) + '\u0000'; });
+    const maths = [];
+    if (window.TeX) s = s.replace(/(^|[^\\$])\$([^\s$](?:[^$\n]*?[^\s$])?)\$(?!\d)/g, (m, p, c) => { maths.push(c); return p + '\u0001' + (maths.length - 1) + '\u0001'; });
     s = esc(s);
     s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (m, a, u) => `<img src="${safeUrl(u)}" alt="${a}" loading="lazy">`);
     s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, t, u) => `<a href="${safeUrl(u)}"${linkAttrs(u)}>${t}</a>`);
@@ -24,6 +26,7 @@
     s = s.replace(/~~([^~]+)~~/g, '<del>$1</del>');
     s = s.replace(/==([^=]+)==/g, '<mark>$1</mark>');
     s = s.replace(/\u0000(\d+)\u0000/g, (m, n) => `<code>${esc(codes[+n])}</code>`);
+    s = s.replace(/\u0001(\d+)\u0001/g, (m, n) => TeX.inline(maths[+n]));
     return s;
   }
 
@@ -65,6 +68,21 @@
       return `<div class="viz-embed" data-viz="${esc(name)}" data-args="${esc(JSON.stringify(args))}"></div>`;
     }
     if (lang === 'mindmap') return `<div class="mm-embed" data-src="${esc(code)}"></div>`;
+    if (lang === 'math' && window.TeX) return `<div class="math-block">${TeX.block(code)}</div>`;
+    if (lang === 'fig') {
+      // ```fig 名字  下面可写 caption: 说明文字 / 其它参数 key: value
+      const lines = code.split('\n').filter(l => l.trim());
+      let name = info.trim();
+      if (!name && lines.length) name = lines.shift().trim();
+      const args = {};
+      lines.forEach(l => { const m = l.match(/^\s*([\w-]+)\s*[:：]\s*(.*)$/); if (m) args[m[1]] = m[2].trim(); });
+      return `<figure class="fig"><div class="fig-embed" data-fig="${esc(name)}" data-args="${esc(JSON.stringify(args))}"></div>${args.caption ? `<figcaption>${inline(args.caption)}</figcaption>` : ''}</figure>`;
+    }
+    if (lang === 'steps') {
+      // 分步卡片：每个 "- " 开头是一步
+      const items = []; code.split('\n').forEach(l => { const m = l.match(/^\s*[-*]\s+(.*)$/); if (m) items.push(m[1]); else if (items.length && l.trim()) items[items.length - 1] += '\n' + l.trim(); });
+      return `<ol class="steps">${items.map(t => `<li><div>${inline(t).replace(/\n/g, '<br>')}</div></li>`).join('')}</ol>`;
+    }
     return `<pre class="code">${lang ? `<span class="code-lang">${esc(lang)}</span>` : ''}<code>${highlight(code, lang)}</code></pre>`;
   }
 

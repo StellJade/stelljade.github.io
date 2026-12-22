@@ -314,7 +314,13 @@
     const root = document.createElement('div');
     root.className = 'viz';
     let inputs = '';
-    if (def.kind === 'array') {
+    if (def.inputs) {
+      inputs = def.inputs.map(([k, label, w]) => `<label>${label} <input ${w ? `style="width:${w}px"` : 'class="wide"'} data-k="${k}" value="${esc(args[k] ?? '')}"></label>`).join('') +
+        (def.buttons || []).map(([a, t]) => `<button class="btn" data-a="${a}">${t}</button>`).join('') +
+        (def.inputs.length ? '<button class="btn" data-a="apply">应用</button>' : '');
+    } else if (def.kind === 'custom') {
+      inputs = (def.buttons || []).map(([a, t]) => `<button class="btn" data-a="${a}">${t}</button>`).join('') + (def.hint ? `<span class="muted">${def.hint}</span>` : '');
+    } else if (def.kind === 'array') {
       inputs = `<label>数组 <input class="wide" data-k="data" value="${esc(args.data)}"></label>` +
         (name === 'binary' ? `<label>目标 <input class="narrow" data-k="target" value="${esc(args.target)}"></label>` : '') +
         `<button class="btn" data-a="rand">随机</button><button class="btn" data-a="apply">应用</button>`;
@@ -324,15 +330,15 @@
     } else {
       inputs = `<span class="muted">点格子可加/删墙，S 起点 T 终点</span><button class="btn" data-a="clear">清空墙</button><button class="btn" data-a="reset-walls">默认迷宫</button>`;
     }
-    const legend = def.kind === 'array' ? LEG_ARR : def.kind === 'grid'
+    const legend = def.legend ? def.legend : def.kind === 'array' ? LEG_ARR : def.kind === 'grid'
       ? [['--c-front', name === 'bfs' ? '在队列里' : '在栈里'], ['--c-visit', '已访问'], ['--c-swap', '当前'], ['--c-path', '路径'], ['--c-wall', '墙']]
       : [['--c-cmp', '当前格'], ['--c-done', '回溯路径']];
     root.innerHTML = `
       <div class="viz-head"><b>${def.title}</b><span class="tag">${def.tag}</span><span class="grow"></span>${opts.embed ? `<a href="#/viz/${name}">单独打开 ↗</a>` : ''}</div>
-      <div class="viz-in">${inputs}</div>
+      ${inputs ? `<div class="viz-in">${inputs}</div>` : ''}
       <div class="viz-stage"></div>
       <div class="viz-msg"></div>
-      ${def.kind === 'grid' ? '<div class="viz-ds"></div>' : ''}
+      ${def.kind === 'grid' || def.ds ? '<div class="viz-ds"></div>' : ''}
       <div class="viz-ctrl">
         <button class="btn" data-a="first" title="回到开头">⏮</button>
         <button class="btn" data-a="prev" title="上一步">◀</button>
@@ -343,13 +349,14 @@
         <select aria-label="速度"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
       </div>
       <div class="viz-legend">${legend.map(([v, t]) => `<span><i style="background:var(${v})"></i>${t}</span>`).join('')}</div>
-      <div class="viz-code">${CODE[name].map((l, i) => `<div data-l="${i}"><span class="ln">${i + 1}</span>${esc(l)}</div>`).join('')}</div>`;
+      <div class="viz-code">${(def.code || CODE[name]).map((l, i) => `<div data-l="${i}"><span class="ln">${i + 1}</span>${esc(l)}</div>`).join('')}</div>`;
     host.innerHTML = '';
     host.appendChild(root);
 
     const $ = s => root.querySelector(s);
     const stage = $('.viz-stage'), msg = $('.viz-msg'), slider = $('input[type=range]'), stepEl = $('.step'), playBtn = $('[data-a=play]'), speedSel = $('select');
     let frames = [], idx = 0, timer = null, grid = null;
+    const state = { args, rebuild: () => build(), seed: 1 };
 
     function makeGrid(wallsStr) {
       const R = 8, C = 12, walls = new Set();
@@ -358,7 +365,9 @@
     }
     function build() {
       stop();
-      if (def.kind === 'array') {
+      if (def.kind === 'custom') {
+        frames = def.gen(args, state);
+      } else if (def.kind === 'array') {
         let data = parseNums(args.data);
         if (data.length < 2) data = parseNums(def.defaults.data);
         frames = def.gen(data, args);
@@ -367,12 +376,16 @@
         frames = def.gen(grid);
       } else frames = def.gen(null, args);
       slider.max = frames.length - 1;
-      show(0);
+      show(state.toEnd ? frames.length - 1 : 0);
+      state.toEnd = false;
     }
     function show(i) {
       idx = Math.max(0, Math.min(frames.length - 1, i));
       const f = frames[idx];
-      if (def.kind === 'array') drawArray(stage, f);
+      if (def.kind === 'custom') {
+        def.draw(stage, f, state);
+        if (def.ds) $('.viz-ds').innerHTML = typeof def.ds === 'function' ? def.ds(f) : (f.ds || '');
+      } else if (def.kind === 'array') drawArray(stage, f);
       else if (def.kind === 'grid') {
         drawGrid(stage, f, grid, k => {
           if (k === grid.s || k === grid.t) return;
@@ -383,7 +396,7 @@
         const C = grid.C, list = (f.front || []).map(k => `(${Math.floor(k / C)},${k % C})`);
         ds.innerHTML = `${name === 'bfs' ? '队列（左边先出）' : '栈（右边先出）'}：` + (list.length ? list.slice(0, 14).map(x => `<span class="chip">${x}</span>`).join('') + (list.length > 14 ? ` …共 ${list.length} 个` : '') : '<span>空</span>');
       } else drawDP(stage, f);
-      msg.textContent = f.msg || '';
+      if (f.msgHtml) msg.innerHTML = f.msgHtml; else msg.textContent = f.msg || '';
       slider.value = idx;
       stepEl.textContent = `${idx + 1} / ${frames.length}`;
       root.querySelectorAll('.viz-code div').forEach(d => d.classList.toggle('on', +d.dataset.l === f.line));
@@ -392,7 +405,7 @@
     function play() {
       if (idx >= frames.length - 1) show(0);
       playBtn.textContent = '⏸ 暂停';
-      const base = def.kind === 'grid' ? 260 : def.kind === 'dp' ? 450 : 700;
+      const base = def.speed || (def.kind === 'grid' ? 260 : def.kind === 'dp' ? 450 : 700);
       const ms = base / Number(speedSel.value);
       timer = setInterval(() => { if (idx >= frames.length - 1) stop(); else show(idx + 1); }, ms);
     }
@@ -411,6 +424,7 @@
         readInputs(); build();
       }
       else if (a === 'apply') { readInputs(); build(); }
+      else if (def.actions && def.actions[a]) { readInputs(); def.actions[a](args, state, root); build(); }
       else if (a === 'clear') { grid.walls.clear(); build(); }
       else if (a === 'reset-walls') { grid = makeGrid(DEF_WALLS); build(); }
     });
@@ -429,5 +443,5 @@
 
   function destroyAll() { [...live].forEach(p => p.destroy()); }
 
-  window.Viz = { ALGOS, mount, destroyAll };
+  window.Viz = { ALGOS, mount, destroyAll, svgEl, esc, parseNums, gridSearch, DIRS };
 })();
