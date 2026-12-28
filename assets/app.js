@@ -47,8 +47,9 @@
 
   function setNav(active) {
     navEl.innerHTML = S.site.subjects.map(s => `<a href="#/s/${s.id}" class="${active === s.id ? 'on' : ''}">${esc(s.name)}</a>`).join('') +
-      `<a href="#/viz" class="${active === 'viz' ? 'on' : ''}">可视化</a>`;
+      `<a href="#/w" class="${active === 'w' ? 'on' : ''}">单词</a><a href="#/viz" class="${active === 'viz' ? 'on' : ''}">可视化</a>`;
   }
+  const wctx = { app, store, getText, editBtn };      // 单词模块（words.js）用到的几样东西
 
   function hydrate(root) {
     root.querySelectorAll('.viz-embed').forEach(el => {
@@ -66,6 +67,7 @@
 
   function cleanup() {
     Viz.destroyAll();
+    Words.leave();
     if (window.Figs) Figs.destroyAll();
     if (S.io) { S.io.disconnect(); S.io = null; }
   }
@@ -136,6 +138,7 @@
       <section class="hero"><h1>${hi}，今天学点什么？</h1><p>${esc(S.site.subtitle || '')}</p>
         ${cont ? `<div class="continue">${cont}</div>` : ''}
       </section>
+      <a class="card w-home" href="#/w"><span class="badge" style="background:var(--mm3)">词</span><span class="t"><b>今日单词</b><span class="muted" id="w-sum">&nbsp;</span></span><span class="btn primary">去背单词</span></a>
       <div class="grid">
         ${S.site.subjects.map(s => `<a class="card sub-card" href="#/s/${s.id}">
             <span class="badge" style="background:${color(s.id)}">${esc(s.badge || [...s.name][0])}</span>
@@ -149,6 +152,10 @@
         <li>插入动态演示：<code>\`\`\`viz</code> 代码块里写算法名（如 quick）；插入讲解图：<code>\`\`\`fig</code> 代码块里写图名。</li>
         <li>点「Commit changes」保存，约 1 分钟后刷新网页、打开 App 就能看到。</li>
       </ol></div>`;
+    Words.summary(wctx).then(w => {
+      const el = document.getElementById('w-sum');
+      if (el) el.textContent = w.due + w.fresh ? `复习 ${w.due} 个 · 新词 ${w.fresh} 个${w.streak ? ` · 连续 ${w.streak} 天` : ''}` : `今天完成了 ✓ 连续 ${w.streak} 天`;
+    }).catch(() => { });
     S.site.subjects.forEach(async s => {
       try {
         const el = app.querySelector(`[data-count="${s.id}"]`);
@@ -360,9 +367,10 @@
       const d = Viz.ALGOS[k], t = (d.title + d.desc + k + d.cat).toLowerCase();
       if (words.every(w => t.includes(w))) hits.push({ href: `#/viz/${k}`, where: '可视化', title: d.title, snip: d.desc, score: 5 });
     });
+    try { hits = hits.concat(await Words.search(wctx, words)); } catch (e) { }
     hits.sort((a, b) => b.score - a.score);
     const box = app.querySelector('.results');
-    box.innerHTML = hits.length ? hits.slice(0, 60).map(h => `<a class="card result" href="${h.href}"><span class="where">${esc(h.where)}</span><h3>${esc(h.title)}</h3><p>${h.snip.startsWith('<') || h.where === '可视化' ? h.snip : '…' + h.snip + '…'}</p></a>`).join('')
+    box.innerHTML = hits.length ? hits.slice(0, 60).map(h => `<a class="card result" href="${h.href}"><span class="where">${esc(h.where)}</span><h3>${esc(h.title)}</h3><p>${h.snip.startsWith('<') || h.where === '可视化' || h.where.startsWith('单词') ? h.snip : '…' + h.snip + '…'}</p></a>`).join('')
       : '<div class="empty">没找到相关内容</div>';
     window.scrollTo(0, 0);
   }
@@ -388,6 +396,7 @@
       if (!p0) await home();
       else if (p0 === 's') await subjectPage(p1, p2);
       else if (p0 === 'a') await algoPage(p1, p2);
+      else if (p0 === 'w') { setNav('w'); document.title = `单词 · ${S.site.title}`; await Words.page(wctx, p1, p2); }
       else if (p0 === 'viz') p1 ? await vizPage(p1) : await vizList();
       else if (p0 === 'search') await searchPage(parts.slice(1).join('/'));
       else notFound();
