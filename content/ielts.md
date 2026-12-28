@@ -76,10 +76,6 @@
 - 先读题再定位，同义替换是关键
 - 错题记录：
 
-## 词汇本
+## 词汇
 
-| 单词 | 意思 | 例句 / 搭配 |
-|---|---|---|
-| mitigate | 减轻、缓和 | mitigate the effects of climate change |
-| detrimental | 有害的 | be detrimental to health |
-| alleviate | 缓解 | alleviate poverty |
+单词已经搬到专门的背单词页面：[打开今日单词](#/w)。那里有卡片、拼写和按天数安排的复习，看到生词也可以直接加进去。
