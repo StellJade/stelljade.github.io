@@ -1,6 +1,6 @@
 /* 离线缓存：先走网络（保证和网站内容同步），网络不通时用上次缓存的版本 */
-const CACHE = 'tothetop-v4';
-const CORE = ['./', 'index.html', 'manifest.webmanifest', 'assets/style.css', 'assets/tex.js', 'assets/md.js', 'assets/mindmap.js',
+const CACHE = 'tothetop-v5';
+const CORE = ['./', 'index.html', 'manifest.webmanifest', 'assets/style.css', 'assets/theme.css', 'content/ielts.md', 'assets/tex.js', 'assets/md.js', 'assets/mindmap.js',
   'assets/viz.js', 'assets/viz2.js', 'assets/figs.js', 'assets/words.js', 'assets/app.js', 'assets/icon-192.png', 'content/words.md', 'content/site.json', 'content/algos.json'];
 
 self.addEventListener('install', e => {

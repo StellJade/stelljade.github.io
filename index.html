@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#f6f6f3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#f5f5fb" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#141416" media="(prefers-color-scheme: dark)">
   <title>tothetop</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%232f6fde'/%3E%3Cstop offset='1' stop-color='%237b5cff'/%3E%3C/linearGradient%3E%3CclipPath id='c'%3E%3Crect width='32' height='32' rx='9'/%3E%3C/clipPath%3E%3C/defs%3E%3Cg clip-path='url(%23c)'%3E%3Crect width='32' height='32' fill='url(%23g)'/%3E%3Cpath d='M5 34L19.5 11L34 34Z' fill='%23fff'/%3E%3Cpath d='M-2 34L10.5 17.5L23 34Z' fill='%23cfdaff'/%3E%3C/g%3E%3Cpath d='M19.5 11V4.6' stroke='%23fff' stroke-width='1.6' stroke-linecap='round'/%3E%3Cpath d='M19.5 4.6L25 6.5L19.5 8.4Z' fill='%23ffd54a'/%3E%3C/svg%3E">
@@ -13,7 +13,8 @@
   </script>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
-  <link rel="stylesheet" href="assets/style.css?v=4">
+  <link rel="stylesheet" href="assets/style.css?v=5">
+  <link rel="stylesheet" href="assets/theme.css?v=5">
 </head>
 <body>
   <header class="top">
@@ -22,11 +23,10 @@
         <svg class="brand-logo" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lgo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f6fde"/><stop offset="1" stop-color="#7b5cff"/></linearGradient><clipPath id="lgc"><rect width="32" height="32" rx="9"/></clipPath></defs><g clip-path="url(#lgc)"><rect width="32" height="32" fill="url(#lgo)"/><path d="M5 34L19.5 11L34 34Z" fill="#fff"/><path d="M-2 34L10.5 17.5L23 34Z" fill="#cfdaff"/></g><path d="M19.5 11V4.6" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M19.5 4.6L25 6.5L19.5 8.4Z" fill="#ffd54a"/></svg>
         <span class="brand-name">tothetop</span>
       </a>
-      <nav class="nav" id="nav"></nav>
       <div class="top-tools">
         <form class="search" id="sform" role="search">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-          <input id="q" type="search" placeholder="搜索笔记、算法" enterkeyhint="search" autocomplete="off">
+          <input id="q" type="search" placeholder="搜索算法、笔记、单词" enterkeyhint="search" autocomplete="off">
         </form>
         <button class="icon-btn" id="theme" title="切换深色/浅色" aria-label="切换深色/浅色">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
@@ -34,6 +34,7 @@
       </div>
     </div>
   </header>
+  <nav class="navbar" aria-label="主导航"><div class="wrap nav" id="nav"></div></nav>
 
   <main id="app" class="wrap"><div class="empty">加载中…</div></main>
 
@@ -42,11 +43,11 @@
   <script src="assets/tex.js?v=3"></script>
   <script src="assets/md.js?v=2"></script>
   <script src="assets/mindmap.js?v=2"></script>
-  <script src="assets/viz.js?v=2"></script>
+  <script src="assets/viz.js?v=5"></script>
   <script src="assets/viz2.js?v=2"></script>
   <script src="assets/figs.js?v=2"></script>
-  <script src="assets/words.js?v=4"></script>
-  <script src="assets/app.js?v=4"></script>
+  <script src="assets/words.js?v=5"></script>
+  <script src="assets/app.js?v=5"></script>
   <script>
     if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {});
     if (/StudyApp\/|ToTheTop\//.test(navigator.userAgent)) document.getElementById('apk').style.display = 'none';   // App 里不显示下载链接
