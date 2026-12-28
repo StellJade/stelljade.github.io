@@ -334,7 +334,7 @@
       ? [['--c-front', name === 'bfs' ? '在队列里' : '在栈里'], ['--c-visit', '已访问'], ['--c-swap', '当前'], ['--c-path', '路径'], ['--c-wall', '墙']]
       : [['--c-cmp', '当前格'], ['--c-done', '回溯路径']];
     root.innerHTML = `
-      <div class="viz-head"><b>${def.title}</b><span class="tag">${def.tag}</span><span class="grow"></span>${opts.embed ? `<a href="#/viz/${name}">单独打开 ↗</a>` : ''}</div>
+      <div class="viz-head"><b>${def.title}</b><span class="tag">${def.tag}</span><span class="grow"></span><button class="btn" data-a="full">放大</button></div>
       ${inputs ? `<div class="viz-in">${inputs}</div>` : ''}
       <div class="viz-stage"></div>
       <div class="viz-msg"></div>
@@ -413,7 +413,8 @@
     root.addEventListener('click', e => {
       const b = e.target.closest('[data-a]'); if (!b) return;
       const a = b.dataset.a;
-      if (a === 'play') timer ? stop() : play();
+      if (a === 'full') setFull(!root.classList.contains('max'));
+      else if (a === 'play') timer ? stop() : play();
       else if (a === 'next') { stop(); show(idx + 1); }
       else if (a === 'prev') { stop(); show(idx - 1); }
       else if (a === 'first') { stop(); show(0); }
@@ -433,9 +434,18 @@
     slider.addEventListener('input', () => { stop(); show(+slider.value); });
     speedSel.addEventListener('change', () => { if (timer) { stop(); play(); } });
 
+    /* 放大到整个窗口，按 Esc 或再点一次还原 */
+    function setFull(on) {
+      root.classList.toggle('max', on);
+      document.documentElement.classList.toggle('viz-lock', on);
+      $('[data-a=full]').textContent = on ? '✕ 还原' : '放大';
+    }
+    const onEsc = e => { if (e.key === 'Escape' && root.classList.contains('max')) setFull(false); };
+    document.addEventListener('keydown', onEsc);
+
     const ro = new ResizeObserver(() => { if (frames.length) show(idx); });
     ro.observe(stage);
-    const inst = { destroy() { stop(); ro.disconnect(); live.delete(inst); } };
+    const inst = { destroy() { stop(); setFull(false); document.removeEventListener('keydown', onEsc); ro.disconnect(); live.delete(inst); } };
     live.add(inst);
     build();
     return inst;
