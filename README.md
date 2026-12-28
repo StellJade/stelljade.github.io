@@ -23,6 +23,7 @@
 |---|---|
 | `content/algorithm.md` | 算法 |
 | `content/ielts.md` | 雅思 |
+| `content/words.md` | 雅思单词词库（表格里一行一个词，`## 标题` 是一组） |
 | `content/programming.md` | 编程 |
 | `content/links.md` | 资料收藏 |
 | `content/site.json` | 网站标题、科目列表 |
