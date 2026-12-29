@@ -83,6 +83,30 @@ body { --accent: var(--ui); --accent-soft: var(--ui-soft); --fill: var(--fill-g)
   .rn-cat h2 span { display: block; margin: 4px 0 0; }
 }
 
+/* 资料文件：云端状态、分类里的文件、打开文件 */
+.fcloud { margin: 18px 0 4px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--rn-line); border-radius: 6px; } .rn-art .md .fcloud p { margin: 0 0 10px; font-size: 14px; line-height: 1.6; color: var(--muted); } .fcloud p b { display: block; font-size: 15.5px; color: var(--text); }
+.fbtns { display: flex; flex-wrap: wrap; gap: 8px; } .rn-art .md .fwarn { color: var(--c-swap); font-size: 14px; line-height: 1.6; margin: 10px 0 0; } .fhint { font-size: 13px; color: var(--muted); padding: 0 2px; }
+.fnew, .fconn { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; } .fnew { padding-top: 12px; border-top: 1px solid var(--rn-line); } .fconn .fwarn { flex-basis: 100%; }
+.fnew input, .fconn input { height: 36px; flex: 0 1 220px; min-width: 0; border: 1px solid var(--border); border-radius: 6px; padding: 0 10px; font-size: 16px; background: var(--rn-art); color: var(--text); } .fconn input { flex: 1 1 200px; }
+.rn-art .md .fsteps { margin: 14px 0 0; padding-left: 22px; font-size: 14.5px; line-height: 1.75; } .fsteps li { margin: 8px 0; }
+.fbox { margin: 10px 0 14px; border: 1px solid var(--rn-line); border-radius: 6px; background: var(--surface); } .fbox.drop { outline: 2px dashed var(--ui); outline-offset: 2px; background: var(--ui-soft); }
+.frow { display: flex; align-items: center; border-bottom: 1px solid var(--rn-line); } .frow:hover { background: var(--ui-soft); }
+.fitem { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 9px 12px; color: var(--text); } .fitem:hover { text-decoration: none; }
+.fic { flex: none; width: 34px; height: 40px; border-radius: 4px 11px 4px 4px; color: #fff; font-size: 12px; font-weight: 700; display: grid; place-items: center; }
+.fnm { min-width: 0; font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; } .fnm small { display: block; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.fdel { border: 0; background: none; color: var(--muted); font-size: 13px; padding: 12px; cursor: pointer; flex: none; } .fdel:hover, .sure { color: var(--c-swap) !important; }
+.fup { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; padding: 10px 12px; font-size: 13px; line-height: 1.5; color: var(--muted); } .fup label { position: relative; overflow: hidden; cursor: pointer; } .fup input { position: absolute; inset: 0; opacity: 0; font-size: 0; cursor: pointer; } .fup label:focus-within { outline: 2px solid var(--ui); outline-offset: 2px; } .fbox > .fwarn { padding: 0 12px; }
+.fview .navbar { position: static; } .fpage { scroll-margin-top: 54px; } .fv { margin: 12px 0 30px; } .fbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 8px; padding: 8px 0; background: var(--bg); } .fbar b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15.5px; } .fbar .btn { flex: none; } .fpg { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; } .fzoom { display: flex; gap: 4px; } .fzoom .btn { width: 36px; justify-content: center; padding: 0; font-size: 18px; }
+.fframe { display: block; width: 100%; height: calc(100vh - 120px); min-height: 460px; border: 1px solid var(--rn-line); background: #fff; }
+.fpdf { overflow-x: auto; } .fpage { margin: 0 auto 10px; background: #fff; box-shadow: 0 0 0 1px var(--rn-line); } .fpage canvas { display: block; width: 100%; height: 100%; }
+.fsheet { display: flex; flex-direction: column; height: calc(100vh - 130px); height: calc(100dvh - 130px); min-height: 320px; border: 1px solid var(--rn-line); background: var(--surface); } .fgrid { flex: 1; min-height: 0; overflow: auto; }
+.fgrid table { zoom: var(--z, 1); border-collapse: separate; border-spacing: 0; table-layout: fixed; font-size: 13px; line-height: 1.45; } .fgrid td, .fgrid th { border: 0 solid var(--rn-line); border-width: 0 1px 1px 0; padding: 4px 6px; overflow-wrap: anywhere; vertical-align: middle; } .fgrid td { white-space: pre-wrap; } .fgrid td.n { text-align: right; font-variant-numeric: tabular-nums; }
+.fgrid th { background: var(--rn-side); color: var(--muted); font-weight: 400; text-align: center; position: sticky; left: 0; z-index: 1; } .fgrid thead th { top: 0; left: auto; z-index: 2; } .fgrid thead th:first-child { left: 0; z-index: 3; }
+.ftabs { display: flex; overflow-x: auto; border-top: 1px solid var(--rn-line); background: var(--rn-side); flex: none; } .ftabs button { flex: none; border: 0; border-right: 1px solid var(--rn-line); background: none; color: var(--text); padding: 9px 16px; font-size: 14px; cursor: pointer; } .ftabs .on { background: var(--surface); color: var(--ui); font-weight: 700; }
+.fimg { overflow: auto; text-align: center; } .fimg img { max-width: 100%; } .ftext { margin: 0; padding: 16px; font-size: 14px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--surface); border: 1px solid var(--rn-line); } .fmedia { padding: 30px 0; } .fmedia audio, .fmedia video { width: 100%; max-height: 75vh; }
+.fnew input { flex: 1 1 130px; max-width: 260px; }
+@media (max-width: 860px) { body.fview .top, body.fview .navbar { display: none; } .fv { margin-top: 0; } .fsheet { height: calc(100vh - 80px); height: calc(100dvh - 80px); } .fbar .btn { padding: 0 9px; } .fzoom .btn { width: 32px; padding: 0; } .fnm { font-size: 15.5px; } }
+
 /* ========== 二、背单词软件 ========== */
 body.wa { --bg: #eef2f8; background: var(--bg); }
 :root[data-theme="dark"] body.wa { --bg: #111317; } @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body.wa { --bg: #111317; } }
