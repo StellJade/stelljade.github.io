@@ -7,6 +7,8 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.view.Window;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
@@ -18,7 +20,10 @@ public class MainActivity extends Activity {
     static final String HOST = "stelljade.github.io";
     static final String HOME = "https://" + HOST + "/";
 
+    static final int PICK_FILE = 1;
+
     private WebView web;
+    private ValueCallback<Uri[]> picking;      // 资料页点「上传」后，等用户选完文件
 
     @Override
     protected void onCreate(Bundle saved) {
@@ -38,7 +43,22 @@ public class MainActivity extends Activity {
         s.setUseWideViewPort(true);
         s.setBuiltInZoomControls(true);
         s.setDisplayZoomControls(false);
-        s.setUserAgentString(s.getUserAgentString() + " ToTheTop/2.0 StudyApp/2.0");
+        s.setUserAgentString(s.getUserAgentString() + " ToTheTop/2.1 StudyApp/2.1");
+
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
+                if (picking != null) picking.onReceiveValue(null);
+                picking = cb;
+                Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+                i.addCategory(Intent.CATEGORY_OPENABLE);
+                i.setType("*/*");
+                i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, p.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE);
+                try { startActivityForResult(Intent.createChooser(i, "选择资料"), PICK_FILE); }
+                catch (Exception e) { picking = null; return false; }
+                return true;
+            }
+        });
 
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -60,6 +80,23 @@ public class MainActivity extends Activity {
 
         if (saved != null) web.restoreState(saved);
         else web.loadUrl(HOME);
+    }
+
+    @Override
+    protected void onActivityResult(int code, int result, Intent data) {
+        super.onActivityResult(code, result, data);
+        if (code != PICK_FILE || picking == null) return;
+        Uri[] out = null;
+        if (result == RESULT_OK && data != null) {
+            if (data.getClipData() != null) {                  // 一次选了多个
+                out = new Uri[data.getClipData().getItemCount()];
+                for (int i = 0; i < out.length; i++) out[i] = data.getClipData().getItemAt(i).getUri();
+            } else if (data.getData() != null) {
+                out = new Uri[] { data.getData() };
+            }
+        }
+        picking.onReceiveValue(out);
+        picking = null;
     }
 
     @Override
