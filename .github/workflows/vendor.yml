@@ -1,0 +1,52 @@
+# 资料页打开 PDF / Word / Excel 要用的开源组件：由 GitHub 的服务器下载固定版本，放到 assets/vendor
+name: 更新资料预览组件
+
+on:
+  push:
+    paths:
+      - '.github/workflows/vendor.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vendor
+
+jobs:
+  vendor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 下载组件
+        run: |
+          set -euo pipefail
+          V="$PWD/assets/vendor"
+          T="$(mktemp -d)"
+          cd "$T"
+          npm pack --silent pdfjs-dist@4.10.38 docx-preview@0.3.5 jszip@3.10.1
+          curl -fsSL -o xlsx-0.20.3.tgz https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz
+          sha256sum ./*.tgz
+          for p in pdfjs-dist-4.10.38 docx-preview-0.3.5 jszip-3.10.1 xlsx-0.20.3; do
+            mkdir "$p" && tar xzf "$p.tgz" -C "$p" --strip-components=1
+          done
+          rm -rf "$V" && mkdir -p "$V/pdfjs"
+          cp pdfjs-dist-4.10.38/legacy/build/pdf.min.mjs "$V/pdfjs/pdf.min.js"
+          cp pdfjs-dist-4.10.38/legacy/build/pdf.worker.min.mjs "$V/pdfjs/pdf.worker.min.js"
+          cp -r pdfjs-dist-4.10.38/cmaps pdfjs-dist-4.10.38/standard_fonts "$V/pdfjs/"
+          cp pdfjs-dist-4.10.38/LICENSE "$V/pdfjs/LICENSE"
+          cp docx-preview-0.3.5/dist/docx-preview.min.js "$V/docx-preview.min.js"
+          cp jszip-3.10.1/dist/jszip.min.js "$V/jszip.min.js"
+          cp xlsx-0.20.3/dist/xlsx.full.min.js "$V/xlsx.full.min.js"
+          printf '%s\n' 'pdfjs-dist 4.10.38  Apache-2.0' 'docx-preview 0.3.5  Apache-2.0' 'jszip 3.10.1  MIT' 'SheetJS CE 0.20.3  Apache-2.0' > "$V/VERSIONS.txt"
+          du -sh "$V"
+
+      - name: 放到网站上
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/vendor
+          git commit -m "更新资料预览组件" || { echo "组件没有变化"; exit 0; }
+          for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 5; done
+          exit 1
