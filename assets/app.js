@@ -69,6 +69,7 @@
   function cleanup() {
     Viz.destroyAll();
     Words.leave();
+    Files.leave();
     if (window.Figs) Figs.destroyAll();
     if (S.io) { S.io.disconnect(); S.io = null; }
     document.body.className = '';
@@ -251,8 +252,8 @@
     document.title = `${s.name} · ${S.site.title}`;
     const { html, heads } = MD.parse(await getText('content/' + s.file));
     const isMap = sub === 'map';
-    const tabs = `<span class="seg"><a href="#/s/${id}" class="${isMap ? '' : 'on'}">笔记</a><a href="#/s/${id}/map" class="${isMap ? 'on' : ''}">思维导图</a></span>`;
-    const left = sideBox(s.name + '笔记', isMap ? heads.filter(x => x.level === 2).map(x => lnk(`#/s/${id}/${x.id.replace('sec-', '')}`, x.text)).join('') : tocLinks(heads));
+    const tabs = `<span class="seg"><a href="#/s/${id}" class="${isMap ? '' : 'on'}">${s.files ? '全部' : '笔记'}</a><a href="#/s/${id}/map" class="${isMap ? 'on' : ''}">思维导图</a></span>`;
+    const left = sideBox(s.name + (s.files ? '分类' : '笔记'), isMap ? heads.filter(x => x.level === 2).map(x => lnk(`#/s/${id}/${x.id.replace('sec-', '')}`, x.text)).join('') : tocLinks(heads));
     app.innerHTML = tutorial({ left, title: s.name, tools: tabs + editBtn(s.file), body: isMap ? '<div id="mm"></div><p class="muted">导图由笔记里的标题自动生成，改标题，导图跟着变。</p>' : '<article class="md"></article>' });
     wireTutorial();
     if (isMap) {
@@ -261,6 +262,7 @@
       return;
     }
     showArticle(html, '这个科目还没有内容，点右上角「编辑」开始写吧。');
+    if (s.files) await Files.mount({ store, article: app.querySelector('.md'), left: app.querySelector('.rn-left .rn-list'), user: (repo() || {}).user });
     wireToc(heads, n => `#/s/${id}/${n}`, sec => remember(id, sec, heads));
     remember(id, jump(sub) ? 'sec-' + sub : null, heads);
     S.view = { id, sub: 'notes' };
@@ -393,6 +395,7 @@
       });
     } catch (e) { }
     try { hits = hits.concat(await Words.search(wctx, words)); } catch (e) { }
+    try { hits = hits.concat((await Files.search(store, words)).map(h => ({ ...h, snip: esc(h.snip) }))); } catch (e) { }
     hits.sort((a, b) => b.score - a.score);
     const box = app.querySelector('.results');
     if (!box) return;                                    // 没搜完就离开了这一页
@@ -428,6 +431,7 @@
       else if (p0 === 's') await subjectPage(p1, p2);
       else if (p0 === 'a') await algoPage(p1, p2);
       else if (p0 === 'w') { setNav('ielts'); document.title = `雅思单词 · ${S.site.title}`; document.body.className = 'wa'; await Words.page(wctx, p1, p2); }
+      else if (p0 === 'f') { const s = S.site.subjects.find(x => x.files); setNav(s && s.id); await Files.view({ app, store, back: s ? '#/s/' + s.id : '#/' }, parts.slice(1).join('/')); }
       else if (p0 === 'search') await searchPage(parts.slice(1).join('/'));
       else notFound();
     } catch (e) { showErr(e); }
